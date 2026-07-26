@@ -230,6 +230,7 @@ USD₮0 units. Every payment requires a fresh, explicit wallet confirmation.
 | EVM receiving address in `PAY_TO_ADDRESS` | ✅ Present in the live 402 challenge |
 | Browser buyer flow with OKX Wallet | ✅ Live on [`/integrate.html`](https://txsentinel-okx.vercel.app/integrate.html) |
 | Mainnet 402 challenge validation | ✅ Covered by automated tests and production smoke checks |
+| X Layer Mainnet receipt-anchor contract | ✅ Deployed and bytecode-verified |
 
 ### Historical testnet integration proof
 
@@ -263,13 +264,18 @@ the USD₮0 balance and network before enabling the explicit payment confirmatio
 
 The optional `TxSentinelPolicyAnchor` contract stores immutable policy-version snapshots and
 deterministic receipt hashes. Open `/onchain.html` to connect OKX Wallet, verify the canonical X
-Layer Testnet deployment, register policy v1, load the latest paid x402 receipt from the same browser,
+Layer Mainnet deployment, register policy v1, load the latest paid x402 receipt from the same browser,
 and anchor its hashes.
 The contract cannot hold or transfer assets and does not receive signing authority.
 
-- Canonical X Layer Testnet contract: [`0x295975cbec1673061d11c223b35a8513d1ebb213`](https://www.okx.com/web3/explorer/xlayer-test/address/0x295975cbec1673061d11c223b35a8513d1ebb213)
-- Deployment transaction: [`0x6604803f...741ae9`](https://www.okx.com/web3/explorer/xlayer-test/tx/0x6604803fda9b0b298ed18ea1e3e9dfc4b58b05e0f2989652f64500e8aa741ae9)
+- Canonical X Layer Mainnet contract: [`0xd3d07614461f98b365b0e609ca21718995cb4f98`](https://www.okx.com/web3/explorer/xlayer/address/0xd3d07614461f98b365b0e609ca21718995cb4f98)
+- Deployment transaction: [`0x4db42ec3...4175215`](https://www.okx.com/web3/explorer/xlayer/tx/0x4db42ec3853b346318b3a5d37cf9d71dcbeefe5e0d98cbf0a494dbc794175215)
+- Deployment block: `66264337`
+- Creation bytecode hash: `0x0d9f2e9056044d917d0976a6543f1a195a97801317260c74bbffe018196c6a81`
 - Runtime bytecode hash: `0xd81838ab32626c1956fe06fb9551718b0b40b16ad54079dba38612e811c3c763`
+
+The previous X Layer Testnet deployment remains available as
+[`deployment-testnet.json`](./public/contracts/deployment-testnet.json) for historical provenance.
 
 ```bash
 npm run contract:compile
@@ -350,3 +356,4 @@ test/                 Policy and HTTP contract tests
 - ✅ x402 seller configuration: facilitator credentials and `PAY_TO_ADDRESS` are live
 - ✅ Browser buyer flow: quote, OKX Wallet connection, balance check, signing, retry, and receipt rendering are implemented
 - ✅ Historical x402 settlement proof: [buyer-confirmed and verified on X Layer Testnet](https://www.okx.com/web3/explorer/xlayer-test/tx/0x78865316d773400a223c0e76aced95c25def2fba3f0335b79ba64ff70354f68d)
+- ✅ Canonical receipt anchor: [deployed and bytecode-verified on X Layer Mainnet](https://www.okx.com/web3/explorer/xlayer/address/0xd3d07614461f98b365b0e609ca21718995cb4f98)

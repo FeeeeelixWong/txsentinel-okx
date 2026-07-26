@@ -1,9 +1,10 @@
 # TxSentinel Policy Anchor Security Review
 
-Review date: 2026-07-20
-Reviewed contract deployment: X Layer Testnet (`eip155:1952`)
+Review date: 2026-07-26
+Reviewed contract deployment: X Layer Mainnet (`eip155:196`)
 Production payment runtime: X Layer Mainnet (`eip155:196`)
 Reviewed contract: `contracts/TxSentinelPolicyAnchor.sol`
+Canonical address: `0xd3d07614461f98b365b0e609ca21718995cb4f98`
 
 ## Scope and invariants
 
@@ -70,9 +71,9 @@ wallets and third-party integrations receive the same fail-closed answer as the 
 - Owner key recovery and policy ownership transfer are intentionally omitted. A new wallet must
   register a new namespace while historical receipts remain under the old owner.
 - Block timestamps provide normal EVM ordering evidence, not precise wall-clock guarantees.
-- The optional anchor is a testnet hackathon deployment and has not received an independent
-  professional audit or formal verification. Production enforcement should use a new reviewed
-  deployment and a Safe or ERC-4337 validation module.
+- The mainnet anchor has not received an independent professional audit or formal verification.
+  It is an evidence registry, not an execution authorization module. Production enforcement should
+  use a separately reviewed Safe module or ERC-4337 validator that consumes authorized receipts.
 - The current dependency registry reports future advisories for transitive `ws` and `qs` versions,
   while the referenced patched versions are not yet available from the configured or public npm
   registry. TxSentinel does not open a WebSocket transport and does not call the affected
@@ -92,3 +93,7 @@ npm run check
 The contract tests cover owner namespace isolation, duplicate protection, policy-scoped delegation,
 delegate revocation, authorization failure, historical policy snapshots, inactive policies, zero
 identifiers, self-delegation, and invalid enum values.
+
+The X Layer Mainnet deployment transaction succeeded at block `66264337`. Runtime bytecode read from
+`0xd3d07614461f98b365b0e609ca21718995cb4f98` exactly matches the reproducible artifact and has
+Keccak-256 hash `0xd81838ab32626c1956fe06fb9551718b0b40b16ad54079dba38612e811c3c763`.

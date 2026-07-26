@@ -18,6 +18,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const artifact = JSON.parse(
   fs.readFileSync(path.join(root, "public/contracts/TxSentinelPolicyAnchor.json"), "utf8")
 );
+const deployment = JSON.parse(
+  fs.readFileSync(path.join(root, "public/contracts/deployment.json"), "utf8")
+);
 const localChain = defineChain({
   id: 1337,
   name: "Ganache",
@@ -27,6 +30,17 @@ const localChain = defineChain({
 const receiptHash = keccak256(stringToHex("receipt:allow:001"));
 const actionDigest = keccak256(stringToHex("action:transfer:001"));
 const secondPolicyKey = keccak256(stringToHex("txsentinel:asp-6828:treasury"));
+
+test("published deployment metadata matches the X Layer Mainnet artifact", () => {
+  assert.equal(artifact.network.name, "X Layer Mainnet");
+  assert.equal(artifact.network.chainId, 196);
+  assert.equal(artifact.network.chainIdHex, "0xc4");
+  assert.equal(deployment.network, artifact.network.name);
+  assert.equal(deployment.chainId, artifact.network.chainId);
+  assert.match(deployment.contractAddress, /^0x[0-9a-f]{40}$/);
+  assert.match(deployment.deploymentTransaction, /^0x[0-9a-f]{64}$/);
+  assert.equal(keccak256(artifact.deployedBytecode), deployment.runtimeBytecodeHash);
+});
 
 async function fixture() {
   const provider = ganache.provider({

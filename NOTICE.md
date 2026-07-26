@@ -11,12 +11,13 @@ Copyright (c) 2026 FeeeeelixWong.
 - **Built for:** OKX.AI Genesis Hackathon
 - **First repository commit:** `53c23ca` on July 20, 2026 (UTC+8)
 
-## Historical Onchain Provenance
+## Onchain Provenance
 
 - **Payment runtime:** X Layer Mainnet (`eip155:196`)
-- **Optional evidence contract network:** X Layer Testnet (`eip155:1952`)
-- **Canonical contract:** [`0x295975cbec1673061d11c223b35a8513d1ebb213`](https://www.okx.com/web3/explorer/xlayer-test/address/0x295975cbec1673061d11c223b35a8513d1ebb213)
-- **Deployment transaction:** [`0x6604803fda9b0b298ed18ea1e3e9dfc4b58b05e0f2989652f64500e8aa741ae9`](https://www.okx.com/web3/explorer/xlayer-test/tx/0x6604803fda9b0b298ed18ea1e3e9dfc4b58b05e0f2989652f64500e8aa741ae9)
+- **Evidence contract network:** X Layer Mainnet (`eip155:196`)
+- **Canonical contract:** [`0xd3d07614461f98b365b0e609ca21718995cb4f98`](https://www.okx.com/web3/explorer/xlayer/address/0xd3d07614461f98b365b0e609ca21718995cb4f98)
+- **Deployment transaction:** [`0x4db42ec3853b346318b3a5d37cf9d71dcbeefe5e0d98cbf0a494dbc794175215`](https://www.okx.com/web3/explorer/xlayer/tx/0x4db42ec3853b346318b3a5d37cf9d71dcbeefe5e0d98cbf0a494dbc794175215)
+- **Historical testnet record:** [`public/contracts/deployment-testnet.json`](./public/contracts/deployment-testnet.json)
 
 The Git history, public deployment, demo materials, and onchain records above identify the
 original TxSentinel implementation and its publication timeline.

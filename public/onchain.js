@@ -13,9 +13,14 @@ function shortHex(value, start = 10, end = 8) {
 }
 
 function walletProvider() {
-  if (window.okxwallet) return window.okxwallet;
+  const okxProvider = window.okxwallet?.ethereum || window.okxwallet;
+  if (okxProvider?.request) return okxProvider;
   const providers = window.ethereum?.providers || [];
   return providers.find((candidate) => candidate.isOkxWallet) || window.ethereum;
+}
+
+function walletRpc(method, params = []) {
+  return provider.request({ method, params });
 }
 
 function selector(signature) {
@@ -85,7 +90,7 @@ async function prepareTransaction(transaction) {
   const gasLimit = (estimate * 120n + 99n) / 100n;
   const maximumFee = gasLimit * gasPrice;
   if (BigInt(balanceHex) < maximumFee) {
-    throw new Error(`Insufficient X Layer Testnet OKB. Maximum estimated fee is ${formatNative(maximumFee)} OKB.`);
+    throw new Error(`Insufficient X Layer Mainnet OKB. Maximum estimated fee is ${formatNative(maximumFee)} OKB.`);
   }
 
   return {
@@ -142,34 +147,28 @@ function updateContractState() {
 }
 
 async function ensureNetwork() {
-  const current = await provider.request({ method: "eth_chainId" });
+  const current = await walletRpc("eth_chainId");
   if (current.toLowerCase() === artifact.network.chainIdHex) {
     byId("network-chip").className = "status-chip";
-    byId("network-chip").innerHTML = "<i></i>X Layer Testnet";
+    byId("network-chip").innerHTML = "<i></i>X Layer Mainnet";
     return;
   }
 
   try {
-    await provider.request({
-      method: "wallet_switchEthereumChain",
-      params: [{ chainId: artifact.network.chainIdHex }]
-    });
+    await walletRpc("wallet_switchEthereumChain", [{ chainId: artifact.network.chainIdHex }]);
   } catch (error) {
     if (error?.code !== 4902 && error?.code !== -32603) throw error;
-    await provider.request({
-      method: "wallet_addEthereumChain",
-      params: [{
-        chainId: artifact.network.chainIdHex,
-        chainName: artifact.network.name,
-        nativeCurrency: { name: "OKB", symbol: "OKB", decimals: 18 },
-        rpcUrls: artifact.network.rpcUrls,
-        blockExplorerUrls: [artifact.network.blockExplorerUrl]
-      }]
-    });
+    await walletRpc("wallet_addEthereumChain", [{
+      chainId: artifact.network.chainIdHex,
+      chainName: artifact.network.name,
+      nativeCurrency: { name: "OKB", symbol: "OKB", decimals: 18 },
+      rpcUrls: artifact.network.rpcUrls,
+      blockExplorerUrls: [artifact.network.blockExplorerUrl]
+    }]);
   }
 
   byId("network-chip").className = "status-chip";
-  byId("network-chip").innerHTML = "<i></i>X Layer Testnet";
+  byId("network-chip").innerHTML = "<i></i>X Layer Mainnet";
 }
 
 async function connectWallet() {
@@ -181,11 +180,11 @@ async function connectWallet() {
 
   setBusy(true);
   try {
-    const accounts = await provider.request({ method: "eth_requestAccounts" });
+    const accounts = await walletRpc("eth_requestAccounts");
     account = accounts[0];
     await ensureNetwork();
     updateWalletState();
-    setActivity("Wallet connected", "X Layer Testnet is selected. Policy actions require explicit wallet confirmation.");
+    setActivity("Wallet connected", "X Layer Mainnet is selected. Policy actions require explicit wallet confirmation.");
     await inspectContract();
   } catch (error) {
     setActivity("Wallet connection stopped", error?.message || "The wallet request was not completed.", "", true);
@@ -197,7 +196,7 @@ async function connectWallet() {
 async function waitForReceipt(hash, timeoutMs = 180000) {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
-    const receipt = await provider.request({ method: "eth_getTransactionReceipt", params: [hash] });
+    const receipt = await walletRpc("eth_getTransactionReceipt", [hash]);
     if (receipt) {
       if (receipt.status !== "0x1") throw new Error("The transaction reverted onchain.");
       return receipt;
@@ -224,14 +223,14 @@ async function sendTransaction(data, label) {
     data,
     value: "0x0"
   };
-  setActivity(`${label} preflight`, "Estimating gas against the official X Layer Testnet RPC.");
+  setActivity(`${label} preflight`, "Estimating gas against the official X Layer Mainnet RPC.");
   const { transaction, gasLimit, maximumFee } = await prepareTransaction(baseTransaction);
   setActivity(
     `${label} awaiting confirmation`,
-    `Review X Layer Testnet, zero value, gas limit ${gasLimit}, and a maximum estimated fee of ${formatNative(maximumFee)} OKB.`
+    `Review X Layer Mainnet, zero value, gas limit ${gasLimit}, and a maximum estimated fee of ${formatNative(maximumFee)} OKB.`
   );
   const startingNonce = BigInt(await directRpc("eth_getTransactionCount", [account, "latest"]));
-  const walletRequest = provider.request({ method: "eth_sendTransaction", params: [transaction] })
+  const walletRequest = walletRpc("eth_sendTransaction", [transaction])
     .then((hash) => ({ hash }));
   const walletResult = await Promise.race([
     walletRequest,
@@ -294,7 +293,7 @@ async function receiptIsAnchored(receiptHash) {
 async function inspectContract() {
   if (!provider || !contractAddress) return;
   try {
-    const code = await provider.request({ method: "eth_getCode", params: [contractAddress, "latest"] });
+    const code = await walletRpc("eth_getCode", [contractAddress, "latest"]);
     if (!code || code === "0x") throw new Error("No contract bytecode exists at the canonical X Layer address.");
     if (code.toLowerCase() !== artifact.deployedBytecode.toLowerCase()) {
       throw new Error("Canonical contract runtime bytecode does not match the reviewed artifact.");
@@ -410,7 +409,7 @@ async function initialize() {
 
   provider = walletProvider();
   if (provider) {
-    const accounts = await provider.request({ method: "eth_accounts" });
+    const accounts = await walletRpc("eth_accounts");
     account = accounts[0];
     updateWalletState();
     if (account) {
