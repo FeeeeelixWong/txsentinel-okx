@@ -44,14 +44,14 @@
             <p class="section-label">LIVE SETTLEMENT LAB</p>
             <h2 id="x402-payment-heading">Complete a real x402 policy check</h2>
           </div>
-          <p>This lab uses a preflight-ready sample, then completes the formal check with the official OKX client SDK, X Layer Testnet, and an EIP-3009 wallet signature. TxSentinel never receives a private key.</p>
+          <p>This lab uses a preflight-ready sample, then completes the formal check with the official OKX client SDK, X Layer Mainnet, and an EIP-3009 wallet signature. TxSentinel never receives a private key.</p>
         </div>
 
         <div class="payment-lab-grid">
           <div class="tool-panel payment-control-panel">
             <ol class="payment-progress" aria-label="Payment progress">
               <li id="payment-step-quote" class="active"><span>01</span><div><strong>Payment terms</strong><small>Load the live 402 challenge</small></div></li>
-              <li id="payment-step-wallet"><span>02</span><div><strong>Buyer wallet</strong><small>Connect on X Layer Testnet</small></div></li>
+              <li id="payment-step-wallet"><span>02</span><div><strong>Buyer wallet</strong><small>Connect on X Layer Mainnet</small></div></li>
               <li id="payment-step-sign"><span>03</span><div><strong>Authorize</strong><small>Confirm the exact amount</small></div></li>
               <li id="payment-step-receipt"><span>04</span><div><strong>Receipt</strong><small>Verify the settlement proof</small></div></li>
             </ol>
@@ -60,21 +60,18 @@
 
             <fieldset class="payment-token-picker">
               <legend>Payment asset</legend>
-              <label><input type="radio" name="x402-token" value="TEST_USDT0" checked /><span><b>test USD₮0</b><small>Testnet</small></span></label>
-              <label><input type="radio" name="x402-token" value="USDG" /><span><b>test USDG</b><small>Testnet</small></span></label>
-              <label><input type="radio" name="x402-token" value="USDC" /><span><b>test USDC</b><small>Testnet</small></span></label>
+              <label><input type="radio" name="x402-token" value="USDT0" checked /><span><b>USD₮0</b><small>X Layer Mainnet</small></span></label>
             </fieldset>
 
             <div class="payment-actions">
               <button id="x402-load-quote" class="secondary-command" type="button">Load live terms</button>
               <button id="x402-connect" class="secondary-command" type="button" disabled>Connect OKX Wallet</button>
-              <button id="x402-pay" class="primary-command" type="button" disabled><span>Confirm payment</span><b id="x402-pay-token">test USD₮0</b></button>
+              <button id="x402-pay" class="primary-command" type="button" disabled><span>Confirm payment</span><b id="x402-pay-token">USD₮0</b></button>
             </div>
 
             <div id="x402-message" class="payment-message" role="status" aria-live="polite">
               Load the live terms before connecting a buyer wallet.
             </div>
-            <a id="x402-faucet" class="payment-faucet hidden" href="https://web3.okx.com/xlayer/faucet/xlayerfaucet" target="_blank" rel="noreferrer">Get X Layer test funds <span aria-hidden="true">→</span></a>
           </div>
 
           <div class="tool-panel payment-proof-panel">

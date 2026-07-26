@@ -210,15 +210,13 @@ npx vercel@53.4.0 env add OKX_PASSPHRASE production
 npx vercel@53.4.0 env add PAY_TO_ADDRESS production
 ```
 
-The endpoint advertises three explicit choices in one standard `accepts[]` challenge: test USD₮0, test USDG, and test USDC on X Layer Testnet (`eip155:1952`). All three assets are distributed by the official X Layer faucet, and every payment requires a fresh, explicit wallet confirmation.
+The production endpoint advertises X Layer Mainnet USD₮0 in a standard `accepts[]` challenge on
+`eip155:196`. The price remains a USD string and the official OKX SDK resolves it to six-decimal
+USD₮0 units. Every payment requires a fresh, explicit wallet confirmation.
 
-| Test asset | Contract | EIP-712 domain | Decimals |
+| Production asset | Contract | EIP-712 domain | Decimals |
 | --- | --- | --- | ---: |
-| USD₮0 | [`0x9e29…fb0c`](https://web3.okx.com/explorer/x-layer-testnet/address/0x9e29b3aada05bf2d2c827af80bd28dc0b9b4fb0c) | `USD₮0` / `1` | 6 |
-| USDG | [`0xa78e…eec1`](https://web3.okx.com/explorer/x-layer-testnet/address/0xa78e2baabaf5c4f36b7fc394725deb68d332eec1) | `Global Dollar` / `1` | 6 |
-| USDC | [`0xcb8b…c79d`](https://web3.okx.com/explorer/x-layer-testnet/address/0xcb8bf24c6ce16ad21d707c9505421a17f2bec79d) | `USDC_TEST` / `2` | 6 |
-
-The addresses were verified from the [official faucet contract's outgoing token transfers](https://web3.okx.com/explorer/x-layer-testnet/address/0xf6d088123a3c17e6047ae9338b8cf072ad448907), not inferred from wallet holdings.
+| USD₮0 | [`0x779d…3736`](https://www.okx.com/web3/explorer/xlayer/address/0x779ded0c9e1022225f8e0630b35a9b54be713736) | `USD₮0` / `1` | 6 |
 
 ### Settlement readiness
 
@@ -226,20 +224,20 @@ The addresses were verified from the [official faucet contract's outgoing token 
 | --- | --- |
 | Official OKX x402 middleware and EVM scheme | ✅ Implemented |
 | Public paid endpoint | ✅ Deployed at [`/api/check-paid`](https://txsentinel-okx.vercel.app/api/check-paid) |
-| X Layer Testnet configuration (`eip155:1952`) | ✅ Implemented |
-| X Layer Testnet USD₮0, USDG, and USDC options (`eip155:1952`) | ✅ Implemented |
+| X Layer Mainnet configuration (`eip155:196`) | ✅ Implemented |
+| X Layer Mainnet USD₮0 (`0x779d…3736`) | ✅ Implemented |
 | OKX Developer Portal API credentials in Vercel | ✅ Configured as encrypted production variables |
 | EVM receiving address in `PAY_TO_ADDRESS` | ✅ Present in the live 402 challenge |
 | Browser buyer flow with OKX Wallet | ✅ Live on [`/integrate.html`](https://txsentinel-okx.vercel.app/integrate.html) |
-| Buyer wallet funded with X Layer Testnet assets | ✅ Ready |
-| Settled transaction hash and onchain transfer evidence | ✅ [Verified live settlement](https://www.okx.com/web3/explorer/xlayer-test/tx/0x78865316d773400a223c0e76aced95c25def2fba3f0335b79ba64ff70354f68d) |
+| Mainnet 402 challenge validation | ✅ Covered by automated tests and production smoke checks |
 
-### Verified live x402 settlement
+### Historical testnet integration proof
 
-On July 21, 2026 at 02:57:54 UTC, the browser buyer flow completed a real test settlement through
+Before the production switch, the browser buyer flow completed a real testnet settlement through
 the official x402 path. The facilitator relayed an EIP-3009 `transferWithAuthorization` call, so the
 top-level transaction sender is the facilitator relayer while the token event proves the authorized
-buyer-to-seller transfer.
+buyer-to-seller transfer. This record proves the integration path; the production endpoint now
+advertises X Layer Mainnet instead.
 
 | Field | Verified value |
 | --- | --- |
@@ -252,13 +250,14 @@ buyer-to-seller transfer.
 | Seller / `payTo` | `0x4a6aae28b27681856ae824af82fea87896ecc3ed` |
 | Facilitator relayer | `0x40817a0d9043732d48823c05ab2ffb643ef8d90a` |
 
-The asset, amount, network, and recipient exactly match the live `PAYMENT-REQUIRED` challenge from
-`POST /api/check-paid`. See the [reproducible evidence record](./EVIDENCE.md) for the verification method.
+The asset, amount, network, and recipient matched the recorded testnet `PAYMENT-REQUIRED` challenge
+before the production switch. The live endpoint now advertises X Layer Mainnet. See the
+[reproducible evidence record](./EVIDENCE.md) for the verification method and the current terms.
 
 Open the live settlement lab on `/integrate.html` to run the documented
-`402 → select asset → check balance → sign → retry → settle` flow with OKX Wallet. The page
-checks the balance of the selected token and network before enabling the explicit payment confirmation. See the
-[official OKX seller SDK guide](https://web3.okx.com/zh-hans/onchainos/dev-docs/payments/service-seller-sdk) and [X Layer faucet](https://web3.okx.com/xlayer/faucet/xlayerfaucet).
+`402 → check balance → sign → retry → settle` flow with OKX Wallet on X Layer Mainnet. The page checks
+the USD₮0 balance and network before enabling the explicit payment confirmation. See the
+[official OKX seller SDK guide](https://web3.okx.com/zh-hans/onchainos/dev-docs/payments/service-seller-sdk).
 
 ## 🔗 X Layer Receipt Anchor
 
@@ -350,4 +349,4 @@ test/                 Policy and HTTP contract tests
 - ✅ Official x402 server integration: implemented
 - ✅ x402 seller configuration: facilitator credentials and `PAY_TO_ADDRESS` are live
 - ✅ Browser buyer flow: quote, OKX Wallet connection, balance check, signing, retry, and receipt rendering are implemented
-- ✅ Real x402 settlement proof: [buyer-confirmed and verified on X Layer Testnet](https://www.okx.com/web3/explorer/xlayer-test/tx/0x78865316d773400a223c0e76aced95c25def2fba3f0335b79ba64ff70354f68d)
+- ✅ Historical x402 settlement proof: [buyer-confirmed and verified on X Layer Testnet](https://www.okx.com/web3/explorer/xlayer-test/tx/0x78865316d773400a223c0e76aced95c25def2fba3f0335b79ba64ff70354f68d)

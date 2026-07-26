@@ -11,9 +11,10 @@ Copyright (c) 2026 FeeeeelixWong.
 - **Built for:** OKX.AI Genesis Hackathon
 - **First repository commit:** `53c23ca` on July 20, 2026 (UTC+8)
 
-## Onchain Provenance
+## Historical Onchain Provenance
 
-- **Network:** X Layer Testnet
+- **Payment runtime:** X Layer Mainnet (`eip155:196`)
+- **Optional evidence contract network:** X Layer Testnet (`eip155:1952`)
 - **Canonical contract:** [`0x295975cbec1673061d11c223b35a8513d1ebb213`](https://www.okx.com/web3/explorer/xlayer-test/address/0x295975cbec1673061d11c223b35a8513d1ebb213)
 - **Deployment transaction:** [`0x6604803fda9b0b298ed18ea1e3e9dfc4b58b05e0f2989652f64500e8aa741ae9`](https://www.okx.com/web3/explorer/xlayer-test/tx/0x6604803fda9b0b298ed18ea1e3e9dfc4b58b05e0f2989652f64500e8aa741ae9)
 

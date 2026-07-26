@@ -1,7 +1,8 @@
 # TxSentinel Policy Anchor Security Review
 
-Review date: 2026-07-20  
-Deployment target: X Layer Testnet (`eip155:1952`)  
+Review date: 2026-07-20
+Reviewed contract deployment: X Layer Testnet (`eip155:1952`)
+Production payment runtime: X Layer Mainnet (`eip155:196`)
 Reviewed contract: `contracts/TxSentinelPolicyAnchor.sol`
 
 ## Scope and invariants
@@ -69,9 +70,9 @@ wallets and third-party integrations receive the same fail-closed answer as the 
 - Owner key recovery and policy ownership transfer are intentionally omitted. A new wallet must
   register a new namespace while historical receipts remain under the old owner.
 - Block timestamps provide normal EVM ordering evidence, not precise wall-clock guarantees.
-- This is a testnet hackathon deployment and has not received an independent professional audit or
-  formal verification. Production enforcement should use a new reviewed deployment and a Safe or
-  ERC-4337 validation module.
+- The optional anchor is a testnet hackathon deployment and has not received an independent
+  professional audit or formal verification. Production enforcement should use a new reviewed
+  deployment and a Safe or ERC-4337 validation module.
 - The current dependency registry reports future advisories for transitive `ws` and `qs` versions,
   while the referenced patched versions are not yet available from the configured or public npm
   registry. TxSentinel does not open a WebSocket transport and does not call the affected
