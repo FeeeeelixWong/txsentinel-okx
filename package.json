@@ -1,6 +1,6 @@
 {
   "name": "txsentinel-okx",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "A deterministic transaction policy firewall for autonomous agents, built on OKX OnchainOS and x402.",
   "homepage": "https://txsentinel-okx.vercel.app",
