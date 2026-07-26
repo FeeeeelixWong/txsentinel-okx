@@ -1,10 +1,11 @@
 {
-  "network": "X Layer Testnet",
-  "chainId": 1952,
+  "network": "X Layer Mainnet",
+  "chainId": 196,
   "status": "deployed",
-  "contractAddress": "0x295975cbec1673061d11c223b35a8513d1ebb213",
-  "deploymentTransaction": "0x6604803fda9b0b298ed18ea1e3e9dfc4b58b05e0f2989652f64500e8aa741ae9",
-  "deploymentBlock": 36098267,
-  "deployer": "0x0934146ca4f8e611da0ef8bd295ee9f7e34741fe",
+  "contractAddress": "0xd3d07614461f98b365b0e609ca21718995cb4f98",
+  "deploymentTransaction": "0x4db42ec3853b346318b3a5d37cf9d71dcbeefe5e0d98cbf0a494dbc794175215",
+  "deploymentBlock": 66264337,
+  "deployer": "0x232768dc54ee23f4a7c189d31d25bd8b29e42188",
+  "creationBytecodeHash": "0x0d9f2e9056044d917d0976a6543f1a195a97801317260c74bbffe018196c6a81",
   "runtimeBytecodeHash": "0xd81838ab32626c1956fe06fb9551718b0b40b16ad54079dba38612e811c3c763"
 }

@@ -219,6 +219,7 @@ npx vercel@53.4.0 env add PAY_TO_ADDRESS production
 | `PAY_TO_ADDRESS` EVM 收款地址 | ✅ 已出现在线上 402 challenge 中 |
 | OKX Wallet 浏览器买方流程 | ✅ 已上线至 [`/integrate.html`](https://txsentinel-okx.vercel.app/integrate.html) |
 | 主网 402 challenge 验证 | ✅ 已由自动测试与生产冒烟检查覆盖 |
+| X Layer 主网凭证锚定合约 | ✅ 已部署并完成字节码核验 |
 
 ### 历史测试网集成证明
 
@@ -250,12 +251,17 @@ challenge 一致；当前线上接口已经提供 X Layer 主网支付条款。�
 ## 🔗 X Layer 凭证锚定
 
 可选合约 `TxSentinelPolicyAnchor` 用于存储不可变的策略版本快照和确定性凭证哈希。
-打开 `/onchain.html`，连接 OKX Wallet 后可以验证标准 X Layer 测试网部署、注册 Policy v1、
+打开 `/onchain.html`，连接 OKX Wallet 后可以验证标准 X Layer 主网部署、注册 Policy v1、
 加载同一浏览器中最新的付费 x402 正式凭证并锚定其哈希。合约不能持有或转移资产，也不会获得签名权限。
 
-- X Layer 测试网标准合约：[`0x295975cbec1673061d11c223b35a8513d1ebb213`](https://www.okx.com/web3/explorer/xlayer-test/address/0x295975cbec1673061d11c223b35a8513d1ebb213)
-- 部署交易：[`0x6604803f...741ae9`](https://www.okx.com/web3/explorer/xlayer-test/tx/0x6604803fda9b0b298ed18ea1e3e9dfc4b58b05e0f2989652f64500e8aa741ae9)
+- X Layer 主网标准合约：[`0xd3d07614461f98b365b0e609ca21718995cb4f98`](https://www.okx.com/web3/explorer/xlayer/address/0xd3d07614461f98b365b0e609ca21718995cb4f98)
+- 部署交易：[`0x4db42ec3...4175215`](https://www.okx.com/web3/explorer/xlayer/tx/0x4db42ec3853b346318b3a5d37cf9d71dcbeefe5e0d98cbf0a494dbc794175215)
+- 部署区块：`66264337`
+- 创建字节码哈希：`0x0d9f2e9056044d917d0976a6543f1a195a97801317260c74bbffe018196c6a81`
 - Runtime bytecode hash：`0xd81838ab32626c1956fe06fb9551718b0b40b16ad54079dba38612e811c3c763`
+
+此前的 X Layer 测试网部署记录保存在
+[`deployment-testnet.json`](./public/contracts/deployment-testnet.json)，仅用于历史溯源。
 
 ```bash
 npm run contract:compile
@@ -331,3 +337,4 @@ test/                 策略和 HTTP 合约测试
 - ✅ x402 卖方配置：facilitator 凭证和 `PAY_TO_ADDRESS` 已在线
 - ✅ 浏览器买方流程：报价、OKX Wallet 连接、余额检查、签名、重试和回执展示已实现
 - ✅ 历史 x402 结算证明：[已由买方确认并在 X Layer 测试网验证](https://www.okx.com/web3/explorer/xlayer-test/tx/0x78865316d773400a223c0e76aced95c25def2fba3f0335b79ba64ff70354f68d)
+- ✅ 标准凭证锚定合约：[已部署至 X Layer 主网并完成字节码核验](https://www.okx.com/web3/explorer/xlayer/address/0xd3d07614461f98b365b0e609ca21718995cb4f98)

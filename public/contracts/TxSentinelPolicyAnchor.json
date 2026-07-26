@@ -522,14 +522,13 @@
     "detectedForbiddenRuntimeOpcodes": []
   },
   "network": {
-    "name": "X Layer Testnet",
-    "chainId": 1952,
-    "chainIdHex": "0x7a0",
+    "name": "X Layer Mainnet",
+    "chainId": 196,
+    "chainIdHex": "0xc4",
     "rpcUrls": [
-      "https://testrpc.xlayer.tech/terigon",
-      "https://xlayertestrpc.okx.com/terigon"
+      "https://rpc.xlayer.tech"
     ],
-    "blockExplorerUrl": "https://www.okx.com/web3/explorer/xlayer-test"
+    "blockExplorerUrl": "https://www.okx.com/web3/explorer/xlayer"
   },
   "defaults": {
     "policyKey": "0x52c49e9a675e5a8a105bdc4c748d4453f7cd95e6d52a2e02d023935b771fe047",

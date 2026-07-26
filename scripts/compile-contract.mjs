@@ -67,11 +67,11 @@ const artifact = {
     detectedForbiddenRuntimeOpcodes: detectedForbiddenOpcodes
   },
   network: {
-    name: "X Layer Testnet",
-    chainId: 1952,
-    chainIdHex: "0x7a0",
-    rpcUrls: ["https://testrpc.xlayer.tech/terigon", "https://xlayertestrpc.okx.com/terigon"],
-    blockExplorerUrl: "https://www.okx.com/web3/explorer/xlayer-test"
+    name: "X Layer Mainnet",
+    chainId: 196,
+    chainIdHex: "0xc4",
+    rpcUrls: ["https://rpc.xlayer.tech"],
+    blockExplorerUrl: "https://www.okx.com/web3/explorer/xlayer"
   },
   defaults: {
     policyKey: keccak256(stringToHex("txsentinel:asp-6828:default")),

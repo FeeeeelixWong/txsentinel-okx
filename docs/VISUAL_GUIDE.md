@@ -86,8 +86,8 @@ in steps 16–17 is a separate evidence transaction and never executes the prote
 
 ![Current onchain evidence](assets/visual-onchain-evidence.svg)
 
-- [Canonical X Layer Testnet contract](https://www.okx.com/web3/explorer/xlayer-test/address/0x295975cbec1673061d11c223b35a8513d1ebb213)
-- [Deployment transaction](https://www.okx.com/web3/explorer/xlayer-test/tx/0x6604803fda9b0b298ed18ea1e3e9dfc4b58b05e0f2989652f64500e8aa741ae9)
+- [Canonical X Layer Mainnet contract](https://www.okx.com/web3/explorer/xlayer/address/0xd3d07614461f98b365b0e609ca21718995cb4f98)
+- [Deployment transaction](https://www.okx.com/web3/explorer/xlayer/tx/0x4db42ec3853b346318b3a5d37cf9d71dcbeefe5e0d98cbf0a494dbc794175215)
 - [Security review](../SECURITY_REVIEW.md)
 - [Contract source](../contracts/TxSentinelPolicyAnchor.sol)
 
