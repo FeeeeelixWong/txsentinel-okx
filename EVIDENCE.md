@@ -3,7 +3,34 @@
 This record separates reproducible evidence from product claims. It contains no credentials,
 private keys, or wallet signatures.
 
-## 1. Historical testnet x402 settlement
+## 1. Verified X Layer Mainnet x402 settlement
+
+The production paid endpoint completed a real `0.01` USD₮0 settlement after the buyer approved an
+exact, request-bound EIP-3009 authorization in OKX Wallet. The endpoint returned HTTP `200`, a
+successful `PAYMENT-RESPONSE`, and the formal deterministic policy result.
+
+| Field | Value |
+| --- | --- |
+| Explorer | [X Layer Mainnet transaction](https://www.okx.com/web3/explorer/xlayer/tx/0x814605ad063ab51ab59c11e5d67e3c41673075e5b7b57c6b34bf95e2429f964b) |
+| Transaction hash | `0x814605ad063ab51ab59c11e5d67e3c41673075e5b7b57c6b34bf95e2429f964b` |
+| Chain | X Layer Mainnet (`196`, `0xc4`, `eip155:196`) |
+| Block / time | `66291038` / `2026-07-26T10:01:14.000Z` |
+| Receipt status | `0x1` (success) |
+| Call | EIP-3009 `transferWithAuthorization` |
+| Token | USD₮0 (`0x779ded0c9e1022225f8e0630b35a9b54be713736`) |
+| Amount | `10000` atomic units (`0.01`, 6 decimals) |
+| Authorized buyer | `0x232768dc54ee23f4a7c189d31d25bd8b29e42188` |
+| Seller / `payTo` | `0x4a6aae28b27681856ae824af82fea87896ecc3ed` |
+| Facilitator relayer | `0x971309ca2031d3f1ebb7de1e27de266de4fe329c` |
+| `PAYMENT-RESPONSE` | `success: true`, `status: "success"` |
+| Formal policy result | `ALLOW`, risk score `0` |
+| Action digest | `0xa5f05655ae38c06e326c4949a9d52b6c61ce9c795e121b2631fe82860dc070a4` |
+| Receipt hash | `0x043cdf46f9c2941e717de1f2ec77d1e223095df470367504cdd7353b0de9a48a` |
+
+The ERC-20 `Transfer` log records buyer topic `0x2327…2188`, seller topic `0x4a6a…c3ed`,
+and data `0x2710` (`10000`). The buyer balance changed from `0.842436` to `0.832436` USD₮0.
+
+## 2. Historical testnet x402 settlement
 
 This transaction was completed before the production payment endpoint moved to X Layer Mainnet. It
 proves the buyer, facilitator, and seller integration path; it is not presented as a mainnet
@@ -23,7 +50,7 @@ settlement.
 | Seller / live `payTo` | `0x4a6aae28b27681856ae824af82fea87896ecc3ed` |
 | Facilitator relayer | `0x40817a0d9043732d48823c05ab2ffb643ef8d90a` |
 
-## 2. Current production payment terms
+## 3. Current production payment terms
 
 The live `POST https://txsentinel-okx.vercel.app/api/check-paid` endpoint returns HTTP `402` and an
 x402 v2 `PAYMENT-REQUIRED` challenge. The current production option specifies:
@@ -33,10 +60,10 @@ x402 v2 `PAYMENT-REQUIRED` challenge. The current production option specifies:
 3. Amount: `10000`
 4. `payTo`: `0x4a6aae28b27681856ae824af82fea87896ecc3ed`
 
-The amount is `0.01` USD₮0 at six decimals. No mainnet settlement transaction is claimed in this
-record until a public transaction hash has been captured and independently verified.
+The amount is `0.01` USD₮0 at six decimals. These terms match the independently verified mainnet
+settlement in section 1.
 
-## 3. X Layer Mainnet policy-anchor deployment
+## 4. X Layer Mainnet policy-anchor deployment
 
 The reviewed `TxSentinelPolicyAnchor` artifact is deployed on X Layer Mainnet. The deployment
 transaction succeeded, returned the contract address below, and the runtime bytecode read from the
@@ -59,7 +86,7 @@ The contract has no constructor arguments, administrator, upgrade path, custody 
 execution call. It records wallet-owned policy snapshots and receipt attestations; it does not
 authorize or execute the protected transaction.
 
-## 4. Why the historical transaction is TxSentinel evidence
+## 5. Why the historical transaction is TxSentinel evidence
 
 At the time of the historical testnet settlement, the production endpoint advertised
 `eip155:1952`, test USD₮0 at
@@ -69,7 +96,7 @@ contains the authorized buyer, recipient, amount, validity window, nonce, and bu
 the EIP-3009 flow. The facilitator relayer submitting the transaction instead of the buyer is expected:
 the buyer signs a request-bound authorization, while the facilitator verifies, settles, and pays gas.
 
-## 5. Reproduce the historical chain check
+## 6. Reproduce the historical chain check
 
 Use the official X Layer Testnet RPC without any API credentials:
 
@@ -86,7 +113,24 @@ The receipt must have `status: "0x1"`. Its token `Transfer` log contains:
 - topic 2: seller / `payTo`
 - data: `0x2710`, which is `10000` atomic units
 
-## 6. Reproduce the mainnet anchor check
+## 7. Reproduce the mainnet settlement check
+
+Use the public X Layer Mainnet RPC without API credentials:
+
+```bash
+curl -sS https://rpc.xlayer.tech \
+  -H 'content-type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["0x814605ad063ab51ab59c11e5d67e3c41673075e5b7b57c6b34bf95e2429f964b"]}'
+```
+
+The receipt must have `status: "0x1"`. Its USD₮0 `Transfer` log contains:
+
+- topic 0: ERC-20 `Transfer(address,address,uint256)`
+- topic 1: authorized buyer `0x232768dc54ee23f4a7c189d31d25bd8b29e42188`
+- topic 2: seller / `payTo` `0x4a6aae28b27681856ae824af82fea87896ecc3ed`
+- data: `0x2710`, which is `10000` atomic units
+
+## 8. Reproduce the mainnet anchor check
 
 Use the official X Layer Mainnet RPC without API credentials:
 
@@ -105,10 +149,11 @@ must equal `deployedBytecode` in
 [`public/contracts/TxSentinelPolicyAnchor.json`](./public/contracts/TxSentinelPolicyAnchor.json);
 its Keccak-256 hash must equal the runtime hash above.
 
-## 7. Other public evidence
+## 9. Other public evidence
 
 - Live product: <https://txsentinel-okx.vercel.app>
 - Buyer settlement lab: <https://txsentinel-okx.vercel.app/integrate.html>
 - Formal paid endpoint: <https://txsentinel-okx.vercel.app/api/check-paid>
+- Verified mainnet x402 settlement: [X Layer Mainnet transaction](https://www.okx.com/web3/explorer/xlayer/tx/0x814605ad063ab51ab59c11e5d67e3c41673075e5b7b57c6b34bf95e2429f964b)
 - Canonical policy-anchor deployment: [X Layer Mainnet transaction](https://www.okx.com/web3/explorer/xlayer/tx/0x4db42ec3853b346318b3a5d37cf9d71dcbeefe5e0d98cbf0a494dbc794175215)
 - Historical testnet anchor metadata: [`public/contracts/deployment-testnet.json`](./public/contracts/deployment-testnet.json)

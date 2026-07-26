@@ -21,7 +21,8 @@ signs the protected action, or broadcasts it.
 | 🔌 Integration guide | [Integrate an agent](https://txsentinel-okx.vercel.app/integrate.html) | Connect an agent or wallet workflow |
 | 📡 Free preflight API | [`POST /api/preflight`](https://txsentinel-okx.vercel.app/api/preflight) | Coarse readiness without formal evidence or receipt hashes |
 
-**Project status:** ASP candidate `TxSentinel #6828` · Listing review submitted<br>
+**Project status:** `TxSentinel #6828` is listed and active on OKX.AI, with two live API services
+and eligibility for task recommendations.<br>
 **Built for:** OKX.AI Genesis Hackathon
 
 ## 📚 Documentation
@@ -81,8 +82,8 @@ The free response contains only `READY`, `REVIEW`, or `BLOCKED`, a next action, 
 limitations. It applies a lightweight readiness subset and does not expose the formal decision,
 risk score, reason evidence, `actionDigest`, or `receiptHash`. `READY` is not equivalent to `ALLOW`:
 the formal route still evaluates recipient lists, contract verification, slippage, fees, and the
-complete normalized policy. The legacy `/api/check` URL remains a deprecated alias so the submitted
-ASP review link does not break.
+complete normalized policy. The `/api/check` URL remains a compatibility alias for the free
+preflight because the listed OKX.AI service points to that public endpoint.
 
 ## 🚦 Formal Decision Model
 
@@ -222,6 +223,9 @@ USD₮0 units. Every payment requires a fresh, explicit wallet confirmation.
 
 | Requirement | Status |
 | --- | --- |
+| OKX.AI ASP listing | ✅ `TxSentinel #6828` is listed, active, and eligible for task recommendations |
+| Listed free API service | ✅ `Transaction Policy Check` (free preflight) at [`/api/check`](https://txsentinel-okx.vercel.app/api/check) |
+| Listed paid API service | ✅ `Mainnet Policy Check` at `0.01 USDT` per call |
 | Official OKX x402 middleware and EVM scheme | ✅ Implemented |
 | Public paid endpoint | ✅ Deployed at [`/api/check-paid`](https://txsentinel-okx.vercel.app/api/check-paid) |
 | X Layer Mainnet configuration (`eip155:196`) | ✅ Implemented |
@@ -230,7 +234,28 @@ USD₮0 units. Every payment requires a fresh, explicit wallet confirmation.
 | EVM receiving address in `PAY_TO_ADDRESS` | ✅ Present in the live 402 challenge |
 | Browser buyer flow with OKX Wallet | ✅ Live on [`/integrate.html`](https://txsentinel-okx.vercel.app/integrate.html) |
 | Mainnet 402 challenge validation | ✅ Covered by automated tests and production smoke checks |
+| X Layer Mainnet paid settlement | ✅ [`0x814605ad…429f964b`](https://www.okx.com/web3/explorer/xlayer/tx/0x814605ad063ab51ab59c11e5d67e3c41673075e5b7b57c6b34bf95e2429f964b), `0.01` USD₮0 |
 | X Layer Mainnet receipt-anchor contract | ✅ Deployed and bytecode-verified |
+
+### Verified X Layer Mainnet x402 settlement
+
+On 2026-07-26, buyer `0x2327…2188` approved one request-bound EIP-3009 authorization through
+OKX Wallet. The production `/api/check-paid` endpoint returned HTTP `200`, a successful
+`PAYMENT-RESPONSE`, and a deterministic `ALLOW` decision. The public token `Transfer` event
+independently proves the exact buyer, recipient, asset, and amount.
+
+| Field | Verified value |
+| --- | --- |
+| Network | X Layer Mainnet, `eip155:196` |
+| Transaction | [`0x814605ad…429f964b`](https://www.okx.com/web3/explorer/xlayer/tx/0x814605ad063ab51ab59c11e5d67e3c41673075e5b7b57c6b34bf95e2429f964b) |
+| Status / block | Success / `66291038` |
+| Asset | USD₮0, [`0x779d…3736`](https://www.okx.com/web3/explorer/xlayer/address/0x779ded0c9e1022225f8e0630b35a9b54be713736) |
+| Amount | `10,000` atomic units = `0.01` USD₮0 |
+| Authorized buyer | `0x232768dc54ee23f4a7c189d31d25bd8b29e42188` |
+| Seller / `payTo` | `0x4a6aae28b27681856ae824af82fea87896ecc3ed` |
+| Facilitator relayer | `0x971309ca2031d3f1ebb7de1e27de266de4fe329c` |
+| Policy result | `ALLOW`, risk score `0` |
+| TxSentinel receipt | `0x043cdf46f9c2941e717de1f2ec77d1e223095df470367504cdd7353b0de9a48a` |
 
 ### Historical testnet integration proof
 
@@ -351,9 +376,11 @@ test/                 Policy and HTTP contract tests
 ## ✅ Status
 
 - ✅ Free preflight and formal paid API separation: complete
-- ✅ ASP `#6828` activation and listing review: submitted
+- ✅ ASP `#6828`: listed, active, and eligible for OKX.AI task recommendations
+- ✅ Two OKX.AI API services are live; the marketplace recorded `7` service sales/calls as of 2026-07-26
 - ✅ Official x402 server integration: implemented
 - ✅ x402 seller configuration: facilitator credentials and `PAY_TO_ADDRESS` are live
 - ✅ Browser buyer flow: quote, OKX Wallet connection, balance check, signing, retry, and receipt rendering are implemented
+- ✅ Mainnet x402 settlement proof: [OKX Wallet authorization settled on X Layer Mainnet](https://www.okx.com/web3/explorer/xlayer/tx/0x814605ad063ab51ab59c11e5d67e3c41673075e5b7b57c6b34bf95e2429f964b)
 - ✅ Historical x402 settlement proof: [buyer-confirmed and verified on X Layer Testnet](https://www.okx.com/web3/explorer/xlayer-test/tx/0x78865316d773400a223c0e76aced95c25def2fba3f0335b79ba64ff70354f68d)
 - ✅ Canonical receipt anchor: [deployed and bytecode-verified on X Layer Mainnet](https://www.okx.com/web3/explorer/xlayer/address/0xd3d07614461f98b365b0e609ca21718995cb4f98)

@@ -20,7 +20,8 @@
 | 🔌 集成指南 | [接入智能体](https://txsentinel-okx.vercel.app/integrate.html) | 接入智能体或钱包工作流 |
 | 📡 免费预检 API | [`POST /api/preflight`](https://txsentinel-okx.vercel.app/api/preflight) | 只返回粗粒度状态，不返回正式证据或凭证哈希 |
 
-**项目状态：** ASP 候选服务 `TxSentinel #6828` · 已提交上架审核<br>
+**项目状态：** `TxSentinel #6828` 已在 OKX.AI 上架并处于活跃状态，两个 API 服务均已上线，
+且可获得任务推荐。<br>
 **参赛项目：** OKX.AI Genesis Hackathon
 
 ## 📚 项目文档
@@ -80,7 +81,8 @@ curl -sS https://txsentinel-okx.vercel.app/api/preflight \
 免费响应只包含 `READY`、`REVIEW` 或 `BLOCKED`、建议下一步和明确的能力限制；它只执行
 轻量 readiness 筛查，不返回正式决策、风险分、规则证据、`actionDigest` 或 `receiptHash`。
 `READY` 不等于 `ALLOW`：收款人名单、合约验证、滑点、手续费和完整标准化 Policy 仍由正式
-付费路由检查。旧 `/api/check` 地址保留为已弃用兼容别名，避免已经提交的 ASP 审核链接失效。
+付费路由检查。`/api/check` 地址保留为免费预检的兼容入口，因为已经上架的 OKX.AI
+服务指向该公开接口。
 
 ## 🚦 正式决策模型
 
@@ -211,6 +213,9 @@ npx vercel@53.4.0 env add PAY_TO_ADDRESS production
 
 | 条件 | 状态 |
 | --- | --- |
+| OKX.AI 服务商上架状态 | ✅ `TxSentinel #6828` 已上架、处于活跃状态并可获得任务推荐 |
+| 已上架免费 API 服务 | ✅ `Transaction Policy Check`（免费预检），接口为 [`/api/check`](https://txsentinel-okx.vercel.app/api/check) |
+| 已上架付费 API 服务 | ✅ `Mainnet Policy Check`，单次价格为 `0.01 USDT` |
 | 官方 OKX x402 中间件与 EVM 方案 | ✅ 已完成 |
 | 公开付费接口 | ✅ 已部署至 [`/api/check-paid`](https://txsentinel-okx.vercel.app/api/check-paid) |
 | X Layer 主网配置（`eip155:196`） | ✅ 已完成 |
@@ -219,7 +224,27 @@ npx vercel@53.4.0 env add PAY_TO_ADDRESS production
 | `PAY_TO_ADDRESS` EVM 收款地址 | ✅ 已出现在线上 402 challenge 中 |
 | OKX Wallet 浏览器买方流程 | ✅ 已上线至 [`/integrate.html`](https://txsentinel-okx.vercel.app/integrate.html) |
 | 主网 402 challenge 验证 | ✅ 已由自动测试与生产冒烟检查覆盖 |
+| X Layer 主网付费结算 | ✅ [`0x814605ad…429f964b`](https://www.okx.com/web3/explorer/xlayer/tx/0x814605ad063ab51ab59c11e5d67e3c41673075e5b7b57c6b34bf95e2429f964b)，`0.01` USD₮0 |
 | X Layer 主网凭证锚定合约 | ✅ 已部署并完成字节码核验 |
+
+### 已验证的 X Layer 主网 x402 结算
+
+2026-07-26，买方 `0x2327…2188` 通过 OKX Wallet 确认了一份与请求绑定的 EIP-3009
+授权。生产环境 `/api/check-paid` 返回 HTTP `200`、成功的 `PAYMENT-RESPONSE` 和确定性的
+`ALLOW` 决策。公开的代币 `Transfer` 事件进一步独立证明了买方、收款方、币种和金额。
+
+| 字段 | 链上验证值 |
+| --- | --- |
+| 网络 | X Layer 主网，`eip155:196` |
+| 交易 | [`0x814605ad…429f964b`](https://www.okx.com/web3/explorer/xlayer/tx/0x814605ad063ab51ab59c11e5d67e3c41673075e5b7b57c6b34bf95e2429f964b) |
+| 状态 / 区块 | 成功 / `66291038` |
+| 币种 | USD₮0，[`0x779d…3736`](https://www.okx.com/web3/explorer/xlayer/address/0x779ded0c9e1022225f8e0630b35a9b54be713736) |
+| 金额 | `10,000` 原子单位 = `0.01` USD₮0 |
+| 授权买方 | `0x232768dc54ee23f4a7c189d31d25bd8b29e42188` |
+| 卖方 / `payTo` | `0x4a6aae28b27681856ae824af82fea87896ecc3ed` |
+| Facilitator relayer | `0x971309ca2031d3f1ebb7de1e27de266de4fe329c` |
+| 策略结果 | `ALLOW`，风险分 `0` |
+| TxSentinel 凭证 | `0x043cdf46f9c2941e717de1f2ec77d1e223095df470367504cdd7353b0de9a48a` |
 
 ### 历史测试网集成证明
 
@@ -332,9 +357,11 @@ test/                 策略和 HTTP 合约测试
 ## ✅ 当前状态
 
 - ✅ 免费预检与正式付费 API 分层：已完成
-- ✅ ASP `#6828` 激活与上架审核：已提交
+- ✅ ASP `#6828`：已上架、处于活跃状态并可获得 OKX.AI 任务推荐
+- ✅ 两个 OKX.AI API 服务已上线；截至 2026-07-26，平台记录为 `7` 次服务销售/调用
 - ✅ 官方 x402 服务端集成：已实现
 - ✅ x402 卖方配置：facilitator 凭证和 `PAY_TO_ADDRESS` 已在线
 - ✅ 浏览器买方流程：报价、OKX Wallet 连接、余额检查、签名、重试和回执展示已实现
+- ✅ 主网 x402 结算证明：[OKX Wallet 授权已在 X Layer 主网完成结算](https://www.okx.com/web3/explorer/xlayer/tx/0x814605ad063ab51ab59c11e5d67e3c41673075e5b7b57c6b34bf95e2429f964b)
 - ✅ 历史 x402 结算证明：[已由买方确认并在 X Layer 测试网验证](https://www.okx.com/web3/explorer/xlayer-test/tx/0x78865316d773400a223c0e76aced95c25def2fba3f0335b79ba64ff70354f68d)
 - ✅ 标准凭证锚定合约：[已部署至 X Layer 主网并完成字节码核验](https://www.okx.com/web3/explorer/xlayer/address/0xd3d07614461f98b365b0e609ca21718995cb4f98)
