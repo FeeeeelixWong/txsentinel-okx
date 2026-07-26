@@ -11,36 +11,25 @@ import {
   http
 } from "viem";
 
-const XLAYER_TESTNET = {
-  network: "eip155:1952",
-  rpcUrl: "https://testrpc.xlayer.tech/terigon",
-  explorerUrl: "https://www.okx.com/web3/explorer/xlayer-test",
-  faucetUrl: "https://web3.okx.com/xlayer/faucet/xlayerfaucet",
+const XLAYER_MAINNET = {
+  network: "eip155:196",
+  rpcUrl: "https://rpc.xlayer.tech",
+  explorerUrl: "https://www.okx.com/web3/explorer/xlayer",
+  faucetUrl: null,
   chain: defineChain({
-    id: 1952,
-    name: "X Layer Testnet",
+    id: 196,
+    name: "X Layer Mainnet",
     nativeCurrency: { name: "OKB", symbol: "OKB", decimals: 18 },
-    rpcUrls: { default: { http: ["https://testrpc.xlayer.tech/terigon"] } },
-    blockExplorers: { default: { name: "OKX Explorer", url: "https://www.okx.com/web3/explorer/xlayer-test" } },
-    testnet: true
+    rpcUrls: { default: { http: ["https://rpc.xlayer.tech"] } },
+    blockExplorers: { default: { name: "OKX Explorer", url: "https://www.okx.com/web3/explorer/xlayer" } }
   })
 };
 
 const PAYMENT_TOKENS = {
-  TEST_USDT0: {
-    ...XLAYER_TESTNET,
-    asset: "0x9e29b3aada05bf2d2c827af80bd28dc0b9b4fb0c",
-    symbol: "test USD₮0"
-  },
-  USDG: {
-    ...XLAYER_TESTNET,
-    asset: "0xa78e2baabaf5c4f36b7fc394725deb68d332eec1",
-    symbol: "test USDG"
-  },
-  USDC: {
-    ...XLAYER_TESTNET,
-    asset: "0xcb8bf24c6ce16ad21d707c9505421a17f2bec79d",
-    symbol: "test USDC"
+  USDT0: {
+    ...XLAYER_MAINNET,
+    asset: "0x779ded0c9e1022225f8e0630b35a9b54be713736",
+    symbol: "USD₮0"
   }
 };
 
@@ -91,7 +80,7 @@ let buyerAddress;
 let buyerBalance = 0n;
 
 function selectedToken() {
-  const key = elements.tokenInputs.find((input) => input.checked)?.value || "TEST_USDT0";
+  const key = elements.tokenInputs.find((input) => input.checked)?.value || "USDT0";
   return PAYMENT_TOKENS[key];
 }
 
@@ -203,7 +192,7 @@ async function loadQuote() {
     elements.payButton.querySelector("span").textContent = `Confirm ${tokenAmount(accepted)} payment`;
     elements.payToken.textContent = displaySymbol(accepted);
     setStep(1);
-    setMessage("Terms loaded. Connect a buyer wallet to verify its network and test-token balance.");
+    setMessage("Terms loaded. Connect a buyer wallet to verify its X Layer Mainnet network and USD₮0 balance.");
   } catch (error) {
     setMessage(error.message || "Unable to load the payment terms.", "error");
   } finally {

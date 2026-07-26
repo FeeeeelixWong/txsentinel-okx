@@ -18,7 +18,7 @@ test("official OKX middleware emits a standard unpaid 402 challenge", async () =
     if (req.url.includes("/supported")) {
       return res.end(JSON.stringify({
         data: {
-          kinds: [{ x402Version: 2, scheme: "exact", network: "eip155:1952", extra: {} }],
+          kinds: [{ x402Version: 2, scheme: "exact", network: "eip155:196", extra: {} }],
           extensions: [],
           signers: {}
         }
@@ -57,13 +57,9 @@ test("official OKX middleware emits a standard unpaid 402 challenge", async () =
   assert.equal(app.priceToAtomicUnits("1"), "1000000");
   assert.throws(() => app.priceToAtomicUnits("0.0000001"), /at most 6 decimal places/);
   const options = app.buildPaymentOptions(payTo, "$0.01");
-  assert.deepEqual(options.map((option) => option.price.extra.symbol), ["test USD₮0", "test USDG", "test USDC"]);
-  assert.deepEqual(options.map((option) => option.price.amount), ["10000", "10000", "10000"]);
-  assert.deepEqual(options.map((option) => option.price.asset), [
-    "0x9e29b3aada05bf2d2c827af80bd28dc0b9b4fb0c",
-    "0xa78e2baabaf5c4f36b7fc394725deb68d332eec1",
-    "0xcb8bf24c6ce16ad21d707c9505421a17f2bec79d"
-  ]);
+  assert.equal(options.length, 1);
+  assert.equal(options[0].network, "eip155:196");
+  assert.equal(options[0].price, "$0.01");
   const resource = http.createServer(app);
   const resourcePort = await listen(resource);
 
@@ -91,12 +87,13 @@ test("official OKX middleware emits a standard unpaid 402 challenge", async () =
     const requirement = JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
     assert.equal(requirement.x402Version, 2);
     assert.match(requirement.resource.url, /^https:\/\//);
-    assert.equal(requirement.accepts.length, 3);
-    assert.deepEqual(requirement.accepts.map((option) => option.extra.symbol), ["test USD₮0", "test USDG", "test USDC"]);
-    assert.ok(requirement.accepts.every((option) => option.network === "eip155:1952"));
+    assert.equal(requirement.accepts.length, 1);
+    assert.ok(requirement.accepts.every((option) => option.network === "eip155:196"));
     assert.ok(requirement.accepts.every((option) => option.scheme === "exact"));
     assert.ok(requirement.accepts.every((option) => option.amount === "10000"));
     assert.ok(requirement.accepts.every((option) => option.payTo === payTo));
+    assert.ok(requirement.accepts.every((option) => option.asset === "0x779ded0c9e1022225f8e0630b35a9b54be713736"));
+    assert.ok(requirement.accepts.every((option) => option.extra.name === "USD₮0"));
   } finally {
     await close(resource);
     await close(facilitator);

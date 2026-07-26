@@ -199,17 +199,13 @@ npx vercel@53.4.0 env add OKX_PASSPHRASE production
 npx vercel@53.4.0 env add PAY_TO_ADDRESS production
 ```
 
-接口在同一个标准 `accepts[]` challenge 中提供三种明确选择：X Layer 测试网
-（`eip155:1952`）的 test USD₮0、test USDG 和 test USDC。三种资产都可从
-X Layer 官方水龙头领取，每次支付都必须由钱包重新明确确认。
+生产接口通过标准 `accepts[]` challenge 提供 X Layer 主网（`eip155:196`）USD₮0。
+价格仍使用美元字符串，OKX 官方 SDK 会自动换算为六位精度的 USD₮0 原子单位。
+每次支付都必须由钱包重新明确确认。
 
-| 测试资产 | 合约 | EIP-712 域 | 精度 |
+| 生产资产 | 合约 | EIP-712 域 | 精度 |
 | --- | --- | --- | ---: |
-| USD₮0 | [`0x9e29…fb0c`](https://web3.okx.com/zh-hans/explorer/x-layer-testnet/address/0x9e29b3aada05bf2d2c827af80bd28dc0b9b4fb0c) | `USD₮0` / `1` | 6 |
-| USDG | [`0xa78e…eec1`](https://web3.okx.com/zh-hans/explorer/x-layer-testnet/address/0xa78e2baabaf5c4f36b7fc394725deb68d332eec1) | `Global Dollar` / `1` | 6 |
-| USDC | [`0xcb8b…c79d`](https://web3.okx.com/zh-hans/explorer/x-layer-testnet/address/0xcb8bf24c6ce16ad21d707c9505421a17f2bec79d) | `USDC_TEST` / `2` | 6 |
-
-这些地址来自[官方水龙头合约的实际代币转出记录](https://web3.okx.com/zh-hans/explorer/x-layer-testnet/address/0xf6d088123a3c17e6047ae9338b8cf072ad448907)，不是根据钱包持仓猜测。
+| USD₮0 | [`0x779d…3736`](https://www.okx.com/web3/explorer/xlayer/address/0x779ded0c9e1022225f8e0630b35a9b54be713736) | `USD₮0` / `1` | 6 |
 
 ### 真实结算准备度
 
@@ -217,19 +213,19 @@ X Layer 官方水龙头领取，每次支付都必须由钱包重新明确确认
 | --- | --- |
 | 官方 OKX x402 中间件与 EVM 方案 | ✅ 已完成 |
 | 公开付费接口 | ✅ 已部署至 [`/api/check-paid`](https://txsentinel-okx.vercel.app/api/check-paid) |
-| X Layer 测试网配置（`eip155:1952`） | ✅ 已完成 |
-| X Layer 测试网 USD₮0、USDG 与 USDC 选项（`eip155:1952`） | ✅ 已完成 |
+| X Layer 主网配置（`eip155:196`） | ✅ 已完成 |
+| X Layer 主网 USD₮0（`0x779d…3736`） | ✅ 已完成 |
 | Vercel 中的 OKX Developer Portal API 凭证 | ✅ 已作为加密生产环境变量配置 |
 | `PAY_TO_ADDRESS` EVM 收款地址 | ✅ 已出现在线上 402 challenge 中 |
 | OKX Wallet 浏览器买方流程 | ✅ 已上线至 [`/integrate.html`](https://txsentinel-okx.vercel.app/integrate.html) |
-| 买方钱包中的 X Layer 测试资产 | ✅ 已准备 |
-| 结算交易哈希与链上转账证据 | ✅ [真实结算已验证](https://www.okx.com/web3/explorer/xlayer-test/tx/0x78865316d773400a223c0e76aced95c25def2fba3f0335b79ba64ff70354f68d) |
+| 主网 402 challenge 验证 | ✅ 已由自动测试与生产冒烟检查覆盖 |
 
-### 已验证的真实 x402 结算
+### 历史测试网集成证明
 
-2026 年 7 月 21 日 02:57:54 UTC，浏览器买方流程通过官方 x402 路径完成了一笔真实测试结算。
+切换生产主网前，浏览器买方流程曾通过官方 x402 路径完成一笔真实测试网结算。
 facilitator 代为提交 EIP-3009 `transferWithAuthorization` 调用，所以顶层交易发送方是 facilitator
-relayer；代币 `Transfer` 事件则直接证明了经买方授权的买方到卖方转账。
+relayer；代币 `Transfer` 事件则直接证明了经买方授权的买方到卖方转账。该记录用于证明
+集成路径，当前生产接口已经改为 X Layer 主网。
 
 | 字段 | 链上验证值 |
 | --- | --- |
@@ -242,13 +238,14 @@ relayer；代币 `Transfer` 事件则直接证明了经买方授权的买方到�
 | 卖方 / `payTo` | `0x4a6aae28b27681856ae824af82fea87896ecc3ed` |
 | Facilitator relayer | `0x40817a0d9043732d48823c05ab2ffb643ef8d90a` |
 
-币种、金额、网络和收款方均与线上 `POST /api/check-paid` 返回的 `PAYMENT-REQUIRED`
-challenge 完全一致。验证方法见[可复核证据记录](./EVIDENCE.md)。
+币种、金额、网络和收款方均与切换生产主网前记录的测试网 `PAYMENT-REQUIRED`
+challenge 一致；当前线上接口已经提供 X Layer 主网支付条款。验证方法和当前条款见
+[可复核证据记录](./EVIDENCE.md)。
 
-打开 `/integrate.html` 中的在线结算实验区，即可用 OKX Wallet 跑通
-`402 → 选择币种 → 检查余额 → 签名 → 重试 → 结算`。页面会先检查所选网络和
-币种的余额，满足要求后才会开启明确的支付确认按钮。具体步骤参考
-[OKX 官方卖方 SDK 指南](https://web3.okx.com/zh-hans/onchainos/dev-docs/payments/service-seller-sdk)与 [X Layer 水龙头](https://web3.okx.com/xlayer/faucet/xlayerfaucet)。
+打开 `/integrate.html` 中的在线结算实验区，即可用 OKX Wallet 在 X Layer 主网跑通
+`402 → 检查余额 → 签名 → 重试 → 结算`。页面会先检查主网 USD₮0 余额和网络，
+满足要求后才会开启明确的支付确认按钮。具体步骤参考
+[OKX 官方卖方 SDK 指南](https://web3.okx.com/zh-hans/onchainos/dev-docs/payments/service-seller-sdk)。
 
 ## 🔗 X Layer 凭证锚定
 
@@ -333,4 +330,4 @@ test/                 策略和 HTTP 合约测试
 - ✅ 官方 x402 服务端集成：已实现
 - ✅ x402 卖方配置：facilitator 凭证和 `PAY_TO_ADDRESS` 已在线
 - ✅ 浏览器买方流程：报价、OKX Wallet 连接、余额检查、签名、重试和回执展示已实现
-- ✅ 真实 x402 结算证明：[已由买方确认并在 X Layer 测试网验证](https://www.okx.com/web3/explorer/xlayer-test/tx/0x78865316d773400a223c0e76aced95c25def2fba3f0335b79ba64ff70354f68d)
+- ✅ 历史 x402 结算证明：[已由买方确认并在 X Layer 测试网验证](https://www.okx.com/web3/explorer/xlayer-test/tx/0x78865316d773400a223c0e76aced95c25def2fba3f0335b79ba64ff70354f68d)

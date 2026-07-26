@@ -3,7 +3,11 @@
 This record separates reproducible evidence from product claims. It contains no credentials,
 private keys, or wallet signatures.
 
-## 1. Live x402 settlement
+## 1. Historical testnet x402 settlement
+
+This transaction was completed before the production payment endpoint moved to X Layer Mainnet. It
+proves the buyer, facilitator, and seller integration path; it is not presented as a mainnet
+settlement.
 
 | Field | Value |
 | --- | --- |
@@ -19,22 +23,30 @@ private keys, or wallet signatures.
 | Seller / live `payTo` | `0x4a6aae28b27681856ae824af82fea87896ecc3ed` |
 | Facilitator relayer | `0x40817a0d9043732d48823c05ab2ffb643ef8d90a` |
 
-## 2. Why this is the TxSentinel payment
+## 2. Current production payment terms
 
 The live `POST https://txsentinel-okx.vercel.app/api/check-paid` endpoint returns HTTP `402` and an
-x402 v2 `PAYMENT-REQUIRED` challenge. Its test USD₮0 option specifies all four values below:
+x402 v2 `PAYMENT-REQUIRED` challenge. The current production option specifies:
 
-1. Network: `eip155:1952`
-2. Asset: `0x9e29b3aada05bf2d2c827af80bd28dc0b9b4fb0c`
+1. Network: `eip155:196`
+2. Asset: `0x779ded0c9e1022225f8e0630b35a9b54be713736`
 3. Amount: `10000`
 4. `payTo`: `0x4a6aae28b27681856ae824af82fea87896ecc3ed`
 
-The successful transaction and its ERC-20 `Transfer` event match all four values. The input also
+The amount is `0.01` USD₮0 at six decimals. No mainnet settlement transaction is claimed in this
+record until a public transaction hash has been captured and independently verified.
+
+## 3. Why the historical transaction is TxSentinel evidence
+
+At the time of the historical testnet settlement, the production endpoint advertised
+`eip155:1952`, test USD₮0 at
+`0x9e29b3aada05bf2d2c827af80bd28dc0b9b4fb0c`, amount `10000`, and the same `payTo` address.
+The successful transaction and its ERC-20 `Transfer` event match those recorded terms. The input also
 contains the authorized buyer, recipient, amount, validity window, nonce, and buyer signature used by
 the EIP-3009 flow. The facilitator relayer submitting the transaction instead of the buyer is expected:
 the buyer signs a request-bound authorization, while the facilitator verifies, settles, and pays gas.
 
-## 3. Reproduce the chain check
+## 4. Reproduce the historical chain check
 
 Use the official X Layer Testnet RPC without any API credentials:
 
@@ -51,9 +63,9 @@ The receipt must have `status: "0x1"`. Its token `Transfer` log contains:
 - topic 2: seller / `payTo`
 - data: `0x2710`, which is `10000` atomic units
 
-## 4. Other public evidence
+## 5. Other public evidence
 
 - Live product: <https://txsentinel-okx.vercel.app>
 - Buyer settlement lab: <https://txsentinel-okx.vercel.app/integrate.html>
 - Formal paid endpoint: <https://txsentinel-okx.vercel.app/api/check-paid>
-- Canonical policy anchor deployment: [X Layer Testnet transaction](https://www.okx.com/web3/explorer/xlayer-test/tx/0x6604803fda9b0b298ed18ea1e3e9dfc4b58b05e0f2989652f64500e8aa741ae9)
+- Optional policy-anchor deployment: [X Layer Testnet transaction](https://www.okx.com/web3/explorer/xlayer-test/tx/0x6604803fda9b0b298ed18ea1e3e9dfc4b58b05e0f2989652f64500e8aa741ae9)

@@ -6,29 +6,14 @@ const { evaluateTransaction, validateTransaction } = require("../lib/policy");
 
 const DEFAULT_FACILITATOR_BASE_URL = "https://web3.okx.com";
 const FACILITATOR_DISCOVERY_ATTEMPTS = 3;
+const PAYMENT_NETWORK = "eip155:196";
 const PAYMENT_ASSETS = Object.freeze({
-  TEST_USDT0: {
-    network: "eip155:1952",
-    asset: "0x9e29b3aada05bf2d2c827af80bd28dc0b9b4fb0c",
+  USDT0: {
+    network: PAYMENT_NETWORK,
+    asset: "0x779ded0c9e1022225f8e0630b35a9b54be713736",
     name: "USD₮0",
-    symbol: "test USD₮0",
+    symbol: "USD₮0",
     version: "1",
-    decimals: 6
-  },
-  USDG: {
-    network: "eip155:1952",
-    asset: "0xa78e2baabaf5c4f36b7fc394725deb68d332eec1",
-    name: "Global Dollar",
-    symbol: "test USDG",
-    version: "1",
-    decimals: 6
-  },
-  USDC: {
-    network: "eip155:1952",
-    asset: "0xcb8bf24c6ce16ad21d707c9505421a17f2bec79d",
-    name: "USDC_TEST",
-    symbol: "test USDC",
-    version: "2",
     decimals: 6
   }
 });
@@ -73,22 +58,12 @@ function priceToAtomicUnits(value, decimals = 6) {
 }
 
 function buildPaymentOptions(payTo, price) {
-  const amount = priceToAtomicUnits(price);
-  return Object.values(PAYMENT_ASSETS).map((token) => ({
+  return [{
     scheme: "exact",
-    network: token.network,
+    network: PAYMENT_NETWORK,
     payTo,
-    price: {
-      amount,
-      asset: token.asset,
-      extra: {
-        name: token.name,
-        version: token.version,
-        symbol: token.symbol,
-        decimals: token.decimals
-      }
-    }
-  }));
+    price
+  }];
 }
 
 const app = express();
@@ -143,7 +118,7 @@ if (configured) {
     syncSettle: true
   });
   const resourceServer = new x402ResourceServer(facilitator)
-    .register("eip155:1952", new ExactEvmScheme());
+    .register(PAYMENT_NETWORK, new ExactEvmScheme());
 
   app.use(
     paymentMiddleware(
@@ -192,6 +167,7 @@ app.use((error, req, res, next) => {
 });
 
 module.exports = app;
+module.exports.PAYMENT_NETWORK = PAYMENT_NETWORK;
 module.exports.PAYMENT_ASSETS = PAYMENT_ASSETS;
 module.exports.buildPaymentOptions = buildPaymentOptions;
 module.exports.priceToAtomicUnits = priceToAtomicUnits;

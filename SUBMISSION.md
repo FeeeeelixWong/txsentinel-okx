@@ -14,18 +14,20 @@ TxSentinel turns those constraints into two deliberate pre-sign surfaces. A free
 
 ## Why OKX
 
-- X Layer is a first-class supported chain and is the default product scenario.
+- X Layer Mainnet (`eip155:196`) is the production payment network for the formal policy API.
 - TxSentinel is registered as an OKX ASP candidate, agent `#6828`.
 - The paid route integrates the official OKX x402 Node packages and isolates payment settlement from policy logic.
 - The design complements Agentic Wallet: the wallet remains the signer while TxSentinel acts as a read-only authorization boundary.
+- The optional receipt-anchor contract remains a clearly labeled X Layer Testnet evidence deployment.
 
 ## What Is Live
 
 - Interactive console: https://txsentinel-okx.vercel.app
 - Free readiness preflight: https://txsentinel-okx.vercel.app/api/preflight
 - Formal x402 policy API: https://txsentinel-okx.vercel.app/api/check-paid
+- Production payment terms: `0.01` USD₮0 on X Layer Mainnet (`eip155:196`)
 - Source: https://github.com/FeeeeelixWong/txsentinel-okx
-- Verified x402 settlement: https://www.okx.com/web3/explorer/xlayer-test/tx/0x78865316d773400a223c0e76aced95c25def2fba3f0335b79ba64ff70354f68d
+- Historical testnet x402 settlement: https://www.okx.com/web3/explorer/xlayer-test/tx/0x78865316d773400a223c0e76aced95c25def2fba3f0335b79ba64ff70354f68d
 - 30 automated policy, preflight, contract, HTTP, and official x402 middleware tests
 - Deployment smoke for `READY`, `REVIEW`, `BLOCKED`, prepayment validation, and x402 readiness
 
@@ -35,7 +37,7 @@ TxSentinel turns those constraints into two deliberate pre-sign surfaces. A free
 2. Run **Routine transfer** and inspect `READY` without any formal receipt material.
 3. Run **Spend cap breach** and inspect `REVIEW`.
 4. Run **Unlimited approval** and inspect `BLOCKED`.
-5. Open Integrate, load the live 402 terms, and complete the formal flow with OKX Wallet.
+5. Open Integrate and load the live X Layer Mainnet 402 terms. Complete the paid flow with OKX Wallet only if you choose to spend `0.01` USD₮0.
 6. Inspect the paid `ALLOW`, `HOLD`, or `DENY` result, deterministic hashes, and settlement proof.
 
 ## Innovation
@@ -45,13 +47,14 @@ TxSentinel separates transaction capability from transaction authority. It does 
 ## Current Proof
 
 The free preflight and formal x402 API are live. Invalid formal requests fail before payment. Valid
-requests receive official OKX x402 terms. A buyer completed the browser flow with OKX Wallet, and the
-official facilitator settled `0.01` test USD₮0 on X Layer Testnet. The successful transaction's token,
-amount, buyer, and seller match the live 402 challenge exactly. See [EVIDENCE.md](./EVIDENCE.md).
+requests receive official OKX x402 terms for `0.01` USD₮0 on X Layer Mainnet (`eip155:196`, token
+`0x779ded0c9e1022225f8e0630b35a9b54be713736`). Before the production switch, a buyer completed the
+same browser and facilitator flow on X Layer Testnet; that transaction remains historical integration
+evidence rather than a claim of mainnet settlement. See [EVIDENCE.md](./EVIDENCE.md).
 
 ## Award Fit
 
 - **Best Product**: complete, judgeable workflow with verifiable paid receipts and optional X Layer anchoring.
 - **Finance Copilot**: pre-sign controls for transfers, swaps, approvals, and contract calls.
 - **Software Utility**: reusable API boundary for any agent wallet or automation stack.
-- **Revenue Rocket**: live official x402 pay-per-check path with three accepted X Layer test assets.
+- **Revenue Rocket**: live official x402 pay-per-check path using X Layer Mainnet USD₮0.
